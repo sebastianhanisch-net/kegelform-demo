@@ -28,12 +28,12 @@ Alle Zahlen stehen in `tests/test_claims.py`; Experimente laufen über feste Wol
 | Frage | Befund |
 |---|---|
 | Handinstanz (1,1), (−1,−1), (0,5; −0,5), (−0,5; 0,5) | Würfel 1, Raute 2, Kugel √2 (beide Formen), Ellipse achsenparallel 4, Ellipse allgemein 2,5: alle sechs Werte stimmen mit der Handrechnung überein; Verhältnis 0,625 |
-| Standardwolke, sechs Formen | Würfel 5,784 (3 Variablen, 80 Zeilen); Raute 10,09 (43, 100); Kugel 7,167 (3, 60 als 20 Lorentz-Kegel der Größe 3) und 7,167 (3, 120 als 20 PSD-Kegel der Größe 3); Ellipse achsenparallel 134,27 (4, 26); Ellipse allgemein 78,52 (6, 30); Verhältnis allgemein/achsenparallel 0,585 |
+| Standardwolke, sechs Formen | Würfel 5,784 (3 Variablen, 80 Zeilen); Raute 10,09 (43, 100); Kugel 7,167 (3, 60 als 20 Lorentz-Kegel der Größe 3) und 7,167 (3, 120 als 20 PSD-Kegel der Größe 3); Ellipse achsenparallel 134,26 (4, 26); Ellipse allgemein 78,52 (6, 30); Verhältnis allgemein/achsenparallel 0,585 |
 | Rückumformung und Lücke | Alle 90 Läufe (6 Formen auf 15 festen Wolken in der Ebene) erreichen die Lücke 10⁻⁹, bestehen die Prüfung im Kegelprogramm und in der Ausgangsaufgabe |
 | Newton-Schritte (diese Implementierung) | 29 bis 84 je Lauf, Median je Form 31 (Würfel, Kugel, Kugel als SDP), 38 (Raute), 47 (Ellipse achsenparallel), 57 (Ellipse allgemein). Keine Eigenschaft der Kegel: gedämpftes Newton-Verfahren, `t` je Runde mal 8 |
 | Kugel als Lorentz-Kegel und als PSD-Kegel (n = 6 bis 30) | Gleicher Radius (Abweichung unter 10⁻⁹); der PSD-Kegel hat bei jeder Punktzahl **genau doppelt so viele Zeilen** (6 n statt 3 n); Newton-Schritte 30 bis 33 in beiden Formen, höchstens 3 auseinander |
 | Wie viele LP-Zeilen ersetzt ein Lorentz-Kegel? (Radius höchstens 1 % daneben, 20 Punkte, Median über 3 feste Wolken, ohne Hilfsvariablen; getestete Richtungszahlen 4, 8, 16, …) | Erste getestete Richtungszahl mit Median unter 1 %: **16 Richtungen je Punkt** in der Ebene (regelmäßiges Vieleck), **256** in d = 3, **2048** in d = 4 (Zufallsrichtungen, einmal gezogen); bei 2048 Richtungen noch 0,07 % (d = 3) und 0,7 % (d = 4) Fehler. In der Ebene hält das Vieleck die 1 % für jede Wolke ab 23 Richtungen ein (der Fehler ist höchstens 1 − cos(π/k)). Die Schwellen in d = 3 und 4 sind knapp: mit anderen Zufallsrichtungen und Wolken können sie sich um eine Stufe nach oben oder unten verschieben, und der Fehler fällt nicht gleichmäßig mit der Richtungszahl |
-| Was bringt die Drehung? (Wolke 4 : 1 gestreckt, 20 Punkte, 5 feste Wolken je Winkel) | Verhältnis der Summe der quadrierten Halbachsen allgemein/achsenparallel im Median 0,88 / 0,83 / 0,62 / 0,53 / 0,56 / 0,66 / 0,88 bei 0 / 15 / 30 / 45 / 60 / 75 / 90 Grad, in keiner Wolke über 1 (kleinster Wert 0,52) |
+| Was bringt die Drehung? (Wolke 4 : 1 gestreckt, 20 Punkte, 5 feste Wolken je Winkel) | Verhältnis der Summe der quadrierten Halbachsen allgemein/achsenparallel im Median 0,87 / 0,83 / 0,62 / 0,53 / 0,56 / 0,66 / 0,87 bei 0 / 15 / 30 / 45 / 60 / 75 / 90 Grad, in keiner Wolke über 1 (kleinster Wert 0,52) |
 | Gegenprobe | cvxpy mit Clarabel (anderer Löser, andere Modellierung) stimmt auf 12 Wolken in 2 und 3 Dimensionen für alle sechs Formen auf 10⁻⁶ (Kugeln, Würfel, Raute) bzw. 10⁻⁵ (Ellipsen) überein |
 
 ## Befunde und Korrekturen gegenüber dem Plan
@@ -62,7 +62,7 @@ Alle Zahlen stehen in `tests/test_claims.py`; Experimente laufen über feste Wol
 - **Randfälle** (`tests/test_edge_cases.py`): ein Punkt, zwei Punkte, gleiche Punkte, kollineare Punkte, d = 1 und 3, Punkt im Ursprung, ungültige Eingaben mit Meldung, Start außerhalb des Kegels.
 - **Verdikte** (`tests/test_verdicts.py`): reine Funktionen; jede Zahl im Text an handgesetzten Zeilen. **Claims** (`tests/test_claims.py`): jede Zahl dieser README.
 - **Oberfläche:** AppTest-Rauchtest (jeder Button, jeder Regler an Minimum und Maximum), Experimente 2 und 4, PDF, jede Form, alle Regler zugleich, Presets, Permalink, Layout, Footer, Laufzeit-Importe.
-- **Umfang:** 130 Tests (2 davon, die cvxpy-Orakel, überspringen sich ohne cvxpy), rund 1 Minute (gemessen 2026-12-31, Windows).
+- **Umfang:** 132 Tests (2 davon, die cvxpy-Orakel, überspringen sich ohne cvxpy), rund 1 Minute (gemessen 2026-12-31, Windows).
 - **Nicht gelaufen:** kein Mutationstest (seit 2026-10-28 nicht mehr Teil des Ablaufs). cvxpy und scipy sind Gegenproben im dev-Satz; ohne sie überspringen sich die jeweiligen Tests.
 
 ## Dateistruktur

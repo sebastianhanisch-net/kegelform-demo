@@ -4,6 +4,7 @@ Alle Experimente laufen über feste Wolken (SWEEP_SEEDS), nie über einen einzel
 Bänder statt Punktwerte, wo ein Zufallsstrom oder eine Bibliotheksversion die letzte Stelle bewegt (CI installiert ungepinnt, Linux rundet anders als Windows)."""
 
 import math
+from pathlib import Path
 from statistics import median
 
 import numpy as np
@@ -104,7 +105,7 @@ def test_a_regular_polygon_with_23_directions_stays_within_one_percent_on_planar
 
 
 def test_rotation_ratio_by_angle_and_never_worse():
-    """README: Verhältnis allgemein / achsenparallel (Wolke 4 : 1 gestreckt, 20 Punkte): 0,88 / 0,83 / 0,62 / 0,53 / 0,56 / 0,66 / 0,88 bei 0 bis 90 Grad in 15-Grad-Schritten; nie über 1."""
+    """README: Verhältnis allgemein / achsenparallel (Wolke 4 : 1 gestreckt, 20 Punkte): 0,87 / 0,83 / 0,62 / 0,53 / 0,56 / 0,66 / 0,87 bei 0 bis 90 Grad in 15-Grad-Schritten; nie über 1."""
     rows = ev.rotation_experiment()
     assert [r["median"] for r in rows] == pytest.approx([0.875, 0.831, 0.622, 0.532, 0.562, 0.664, 0.875], abs=0.01)
     assert all(r["max"] < 1.0 for r in rows) and rows[0]["median"] == pytest.approx(rows[-1]["median"], abs=1e-6)       # 0 und 90 Grad sind dieselbe Wolke vertauscht
@@ -126,3 +127,11 @@ def test_only_the_diamond_ever_stops_at_the_rounding_limit():
                 worst = max(worst, r.result.gap_bound)
     assert set(stopped) <= {"diamond"} and len(stopped) <= 14             # wie viele es sind, hängt von der CPU ab (Windows-Rechner: 9, GitHub-Runner: 3 und mehr)
     assert worst < 2e-7
+
+
+def test_readme_prints_axis_ellipse_and_rotation_medians_rounded_as_computed(std):
+    """Die README-Zahlen selbst: 134,26497 ist 134,26 und der Median 0,8747 ist 0,87 (die Bänder oben ließen 134,27 und 0,88 durch)."""
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    assert f"Ellipse achsenparallel {ev.de(std.results['ellipse_axis'].result.value)} " in readme
+    medians = " / ".join(ev.de(r["median"]) for r in ev.rotation_experiment())
+    assert f"im Median {medians} bei" in readme
