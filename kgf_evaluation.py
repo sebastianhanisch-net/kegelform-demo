@@ -179,7 +179,7 @@ def verdict_forms(rows: list[dict]) -> tuple[str, str]:
     by = {r["form"]: r for r in rows}
     return "info", (f"Dieselbe Wolke gibt sechs Kegelprogramme von {min(r['rows'] for r in rows)} bis {max(r['rows'] for r in rows)} Zeilen. "
                     f"Kugel im Lorentz-Kegel und Kugel im PSD-Kegel haben **denselben Radius** ({de(by['ball_soc']['value'], 4)}), der PSD-Kegel braucht {by['ball_psd']['rows']} statt {by['ball_soc']['rows']} Zeilen. "
-                    f"Der Würfel ({de(by['cube']['value'], 3)}) ist enger als die Kugel, die Raute ({de(by['diamond']['value'], 3)}) weiter, wie es `‖v‖∞ ≤ ‖v‖₂ ≤ ‖v‖₁` verlangt.")
+                    f"Beim Radius ist der Würfel ({de(by['cube']['value'], 3)}) kleiner als die Kugel, die Raute ({de(by['diamond']['value'], 3)}) größer, wie es `‖v‖∞ ≤ ‖v‖₂ ≤ ‖v‖₁` verlangt.")
 
 
 def verdict_lp(rows: list[dict]) -> tuple[str, str]:
@@ -187,8 +187,11 @@ def verdict_lp(rows: list[dict]) -> tuple[str, str]:
     parts = []
     for r in rows:
         parts.append(f"d = {r['d']}: " + (f"{r['first']} Richtungen" if r["first"] else f"mehr als {r['ks'][-1]} Richtungen (Fehler {pct(r['errors'][-1])} bei {r['ks'][-1]})"))
-    return "warning", ("Damit die LP-Nachbildung der Kugel höchstens " + pct(C.LP_TARGET) + " beim Radius danebenliegt, braucht jeder Punkt " + "; ".join(parts) +
-                       ". Ein einziger Lorentz-Kegel je Punkt ersetzt das exakt. Ab d = 3 sind die Richtungen zufällig gezogen (eine bessere Verteilung braucht vermutlich weniger und wächst vermutlich ähnlich; nicht gemessen).")
+    safe = math.ceil(math.pi / math.acos(1.0 - C.LP_TARGET))   # regelmäßiges Vieleck: Fehler höchstens 1 - cos(pi / k)
+    tested = ", ".join(str(k) for k in rows[0]["ks"][:3])
+    return "warning", ("Die erste getestete Richtungszahl je Punkt (" + tested + ", …), bei der die LP-Nachbildung der Kugel im Median höchstens " + pct(C.LP_TARGET) +
+                       " beim Radius danebenliegt: " + "; ".join(parts) + ". Ein einziger Lorentz-Kegel je Punkt ersetzt das exakt. In der Ebene hält das regelmäßige Vieleck die " +
+                       pct(C.LP_TARGET) + f" für jede Wolke ab {safe} Richtungen ein. Ab d = 3 sind die Richtungen zufällig gezogen (eine bessere Verteilung braucht vermutlich weniger und wächst vermutlich ähnlich; nicht gemessen).")
 
 
 def verdict_psd(rows: list[dict]) -> tuple[str, str]:
@@ -196,8 +199,8 @@ def verdict_psd(rows: list[dict]) -> tuple[str, str]:
     worst = max(r["max_dev"] for r in rows)
     first, last = rows[0], rows[-1]
     return "info", (f"Beide Formen geben denselben Radius (größte Abweichung {worst:.1e}). Der PSD-Kegel braucht bei n = {last['n']} Punkten {last['rows_psd']} statt {last['rows_soc']} Zeilen "
-                    f"und je Schritt eine größere Hesse-Matrix; die Zahl der Newton-Schritte ist ähnlich ({de(last['newton_soc'], 0)} gegen {de(last['newton_psd'], 0)}). "
-                    f"Der SDP-Kegel kann mehr (Stück 6 der Reihe), kostet aber auch dort mehr, wo er nichts Zusätzliches ausdrückt.")
+                    f"und je Kegel eine größere Hesse-Matrix der Barriere; die Zahl der Newton-Schritte ist ähnlich ({de(last['newton_soc'], 0)} gegen {de(last['newton_psd'], 0)}). "
+                    f"Der SDP-Kegel kann mehr (später in der Reihe, z. B. beim MaxCut-Stück), kostet aber auch dort mehr, wo er nichts Zusätzliches ausdrückt.")
 
 
 def verdict_rotation(rows: list[dict], stretch: float) -> tuple[str, str]:

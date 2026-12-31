@@ -12,7 +12,7 @@ import pytest
 import kgf_algorithm as A
 import kgf_constants as C
 import kgf_evaluation as ev
-from kgf_scenario import HAND_POINTS, make_cloud
+from kgf_scenario import HAND_POINTS, make_cloud, make_gaussian
 
 
 @pytest.fixture(scope="module")
@@ -91,6 +91,16 @@ def test_lp_replica_needs_16_256_and_2048_directions_for_one_percent():
         assert e[-1] < e[2] and all(0.0 <= x <= 1.0 + 1e-9 for x in e)
     assert rows[2]["errors"][-1] < 1e-6 and rows[3]["errors"][-1] == pytest.approx(6.7e-4, abs=3e-4) and rows[4]["errors"][-1] == pytest.approx(6.7e-3, abs=3e-3)
     assert rows[3]["errors"][0] == pytest.approx(1.0, abs=1e-6)          # vier Richtungen im Raum: R fällt auf null (Fehler 100 %)
+
+
+def test_a_regular_polygon_with_23_directions_stays_within_one_percent_on_planar_clouds():
+    """README: in der Ebene hält das regelmäßige Vieleck die 1 % ab 23 Richtungen für jede Wolke ein (Fehler höchstens 1 − cos(π/k)); mit 22 Richtungen gilt die Schranke nicht mehr."""
+    k = math.ceil(math.pi / math.acos(1.0 - C.LP_TARGET))
+    assert k == 23 and 1.0 - math.cos(math.pi / 23) <= C.LP_TARGET < 1.0 - math.cos(math.pi / 22)
+    for seed in range(20):
+        pts = make_gaussian(C.LP_POINTS, 2, seed)
+        exact = A.solve_form("ball_soc", pts).result.value
+        assert (exact - A.polyhedral_radius(pts, A.directions(2, k))) / exact <= 1.0 - math.cos(math.pi / k) + 1e-6
 
 
 def test_rotation_ratio_by_angle_and_never_worse():

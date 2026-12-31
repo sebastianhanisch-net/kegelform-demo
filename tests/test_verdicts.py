@@ -42,7 +42,7 @@ def test_forms_verdict_compares_ball_forms_and_orders_the_norms():
             _row("ellipse_axis", rows=26, value=134.0, name="Ellipse, achsenparallel"), _row("ellipse_psd", rows=30, value=78.5, name="Ellipse, allgemein")]
     kind, text = ev.verdict_forms(rows)
     assert kind == "info"
-    for part in ("von 26 bis 120 Zeilen", "**denselben Radius** (7,1675)", "braucht 120 statt 60 Zeilen", "Der Würfel (5,784)", "die Raute (10,089)"):
+    for part in ("von 26 bis 120 Zeilen", "**denselben Radius** (7,1675)", "braucht 120 statt 60 Zeilen", "Beim Radius ist der Würfel (5,784) kleiner", "die Raute (10,089) größer"):
         assert part in text, part
 
 
@@ -51,7 +51,7 @@ def test_lp_verdict_names_each_dimension_and_flags_the_missing_ones():
             {"d": 3, "ks": [4, 16, 64], "errors": [1.0, 0.2, 0.05], "first": None}]
     kind, text = ev.verdict_lp(rows)
     assert kind == "warning"
-    for part in ("höchstens 1,0 %", "d = 2: 16 Richtungen", "d = 3: mehr als 64 Richtungen (Fehler 5,0 % bei 64)", "Ein einziger Lorentz-Kegel je Punkt ersetzt das exakt"):
+    for part in ("höchstens 1,0 %", "d = 2: 16 Richtungen", "d = 3: mehr als 64 Richtungen (Fehler 5,0 % bei 64)", "Ein einziger Lorentz-Kegel je Punkt ersetzt das exakt", "ab 23 Richtungen"):
         assert part in text, part
 
 

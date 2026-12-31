@@ -244,7 +244,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Der Start ist streng zulässig** | Jede Form liefert ihren Startpunkt durch Konstruktion mit (Würfel: Mittelwert und großer Radius, Ellipse: kleine Matrix). Für allgemeine Programme gibt es das nicht; ohne Startpunkt scheitert die Barrierenmethode. | Stück 6: Primal-Dual-Schritt und Einbettung |
+| **Der Start ist streng zulässig** | Jede Form liefert ihren Startpunkt durch Konstruktion mit (Würfel: Mittelwert und großer Radius, Ellipse: kleine Matrix). Für allgemeine Programme gibt es keine solche Konstruktion; dann braucht es vorab ein eigenes Verfahren für den Startpunkt. | Stück 6: Primal-Dual-Schritt und Einbettung |
 | **Die Schrittzahlen gelten für diese Implementierung** | Gedämpftes Newton-Verfahren mit festem Faktor 8 für t; die Zahlen sind keine Eigenschaft der Kegel. | Stück 5: Barriere und zentraler Pfad |
 | **Die LP-Nachbildung hat keine Hilfsvariablen** | Mit Hilfsvariablen lässt sich der Lorentz-Kegel durch ein LP von vertretbarer Größe beliebig genau annähern (Ben-Tal und Nemirovski, 2001); Experiment 2 zeigt nur die einfache Variante. | – |
 | **Ellipsen um den Ursprung, Spurkriterium** | Eine Ellipse mit freiem Mittelpunkt oder mit Volumenziel (`log det`) ist kein reines SDP in dieser Form. | spätere Stücke |
